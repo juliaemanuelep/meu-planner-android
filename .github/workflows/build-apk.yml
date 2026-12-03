@@ -1,3 +1,4 @@
+
 name: Gerar APK - Meu Planner
 
 on:
@@ -33,23 +34,28 @@ jobs:
       - name: Instalar dependências
         run: npm install
 
+      - name: Garantir plugin de notificações nativas
+        run: npm install @capacitor/local-notifications@latest-7
+
       - name: Criar projeto Android
         run: npx cap add android
 
-      - name: Configurar permissões de notificações
+      - name: Configurar permissão de alarmes
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          p = Path('android/app/src/main/AndroidManifest.xml')
-          s = p.read_text()
-          permissions = [
-              '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
-              '    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />'
-          ]
-          missing = [line for line in permissions if line.split('"')[1] not in s]
-          if missing:
-              s = s.replace('<manifest', '<manifest\n' + '\n'.join(missing), 1)
-              p.write_text(s)
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          content = manifest.read_text(encoding="utf-8")
+          permission = '    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />'
+
+          if "android.permission.SCHEDULE_EXACT_ALARM" not in content:
+              opening = content.find("<manifest")
+              closing = content.find(">", opening)
+              if opening == -1 or closing == -1:
+                  raise SystemExit("Não foi possível localizar a abertura da tag <manifest>.")
+              content = content[:closing + 1] + "\n" + permission + content[closing + 1:]
+              manifest.write_text(content, encoding="utf-8")
           PY
 
       - name: Sincronizar aplicativo
