@@ -1,9 +1,8 @@
-
 {
   "name": "meu-planner",
   "version": "1.0.0",
   "private": true,
-  "description": "Meu Planner",
+  "description": "Meu Planner 2.0",
   "scripts": {
     "build": "echo Build concluido"
   },
