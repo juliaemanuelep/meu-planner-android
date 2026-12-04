@@ -1,0 +1,1 @@
+Teste temporário de permissão de escrita na branch chat-new. Este arquivo pode ser removido após a validação.
